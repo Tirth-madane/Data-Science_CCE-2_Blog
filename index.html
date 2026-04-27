@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DataInsight &mdash; Simple Linear Regression</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="scroll-progress" id="scrollProgress"></div>
+<nav>
+  <div class="nav-logo">// DataInsight</div>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#intro">Intro</a></li>
+    <li><a href="#equation">Equation</a></li>
+    <li><a href="#metrics">Metrics</a></li>
+    <li><a href="#applications">Apply</a></li>
+    <li><a href="#conclusion">Wrap Up</a></li>
+  </ul>
+  <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+    <span></span><span></span><span></span>
+  </button>
+  <span class="nav-tag">Data Science</span>
+</nav>
+<div class="toc" id="toc">
+  <div class="toc-dot" data-section="0" title="Hero"></div>
+  <div class="toc-dot" data-section="1" title="Definition"></div>
+  <div class="toc-dot" data-section="2" title="Variables"></div>
+  <div class="toc-dot" data-section="3" title="Equation"></div>
+  <div class="toc-dot" data-section="4" title="Least Squares"></div>
+  <div class="toc-dot" data-section="5" title="R&sup2;"></div>
+  <div class="toc-dot" data-section="6" title="Assumptions"></div>
+  <div class="toc-dot" data-section="7" title="Applications"></div>
+  <div class="toc-dot" data-section="8" title="Pros &amp; Cons"></div>
+  <div class="toc-dot" data-section="9" title="Example"></div>
+  <div class="toc-dot" data-section="10" title="Conclusion"></div>
+</div>
+<section class="hero" id="hero-section">
+  <div class="hero-content">
+    <div class="hero-label">Statistical Modeling Series</div>
+    <h1>Simple<br>Linear<br><span>Regression</span></h1>
+    <p class="hero-desc">A fundamental supervised learning technique for modeling the linear relationship between a dependent variable and a single independent variable.</p>
+    <div class="hero-cta">
+      <a href="#intro" class="btn-primary">Read Article</a>
+      <a href="#equation" class="btn-ghost">Jump to Formula</a>
+    </div>
+  </div>
+</section>
+<div class="meta-bar">
+  <div class="meta-item"><span>&#10022;</span> Data Science &amp; Statistics</div>
+  <div class="meta-item"><span>&#10022;</span> 15 min read</div>
+  <div class="meta-item"><span>&#10022;</span> Machine Learning Foundations</div>
+  <div class="meta-item"><span>&#10022;</span> Beginner &rarr; Intermediate</div>
+</div>
+<main>
+  <section class="section" id="intro" data-index="1">
+    <span class="section-number">01 / INTRODUCTION &amp; DEFINITION</span>
+    <h2>What is Simple<br><span class="highlight">Linear Regression?</span></h2>
+    <div class="two-col-wide">
+      <div>
+        <p>Simple Linear Regression (SLR) is a <span class="hl">statistical method</span> used to model the relationship between <span class="hl2">one independent variable (X)</span> and one <span class="hl">dependent variable (Y)</span>. It assumes this relationship is approximately linear &mdash; meaning it can be represented as a straight line.</p>
+        <p>Originally developed by <span class="hl">Sir Francis Galton</span> in the late 19th century, regression analysis has become one of the most widely used predictive modeling techniques across science, engineering, economics, and machine learning.</p>
+        <p>The goal is to find the <span class="hl2">best-fitting line</span> through the data points, minimizing the error between predicted and actual values. Once trained, the model can be used to predict future outcomes given a new input.</p>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:1.5rem;">
+          <span class="tag">Supervised Learning</span>
+          <span class="tag">Regression Analysis</span>
+          <span class="tag">Predictive Modeling</span>
+          <span class="tag">Statistics</span>
+        </div>
+      </div>
+      <div>
+        <div class="formula-box">
+          <div class="formula-label">Core Idea</div>
+          <div class="formula-text">
+            <span class="var">&#374;</span> <span class="op">=</span> <span class="var">&beta;&#8320;</span> <span class="op">+</span> <span class="var">&beta;&#8321;X</span>
+          </div>
+          <div class="formula-desc">
+            <div class="formula-desc-item"><span class="sym">&#374;</span> Predicted output</div>
+            <div class="formula-desc-item"><span class="sym">&beta;&#8320;</span> Y-intercept</div>
+            <div class="formula-desc-item"><span class="sym">&beta;&#8321;</span> Slope coefficient</div>
+            <div class="formula-desc-item"><span class="sym">X</span> Input variable</div>
+          </div>
+        </div>
+        <div class="code-block">
+          <span class="cm"># Python: Fitting SLR</span><br>
+          <span class="kw">from</span> sklearn.linear_model <span class="kw">import</span> LinearRegression<br>
+          model = LinearRegression()<br>
+          model.fit(X_train, y_train)<br>
+          y_pred = model.predict(X_test)
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="section" id="variables" data-index="2">
+    <span class="section-number">02 / VARIABLES IN REGRESSION</span>
+    <h2>Dependent &amp; <span class="highlight">Independent Variables</span></h2>
+    <p>Understanding which variable is which is critical to setting up a regression problem correctly.</p>
+    <div class="card-grid">
+      <div class="card"><span class="card-icon">&#128200;</span><h3>Independent Variable (X)</h3><p>Also called the <strong>predictor</strong>, <strong>feature</strong>, or <strong>explanatory variable</strong>. It is the input we control or measure. Example: study hours, temperature.</p></div>
+      <div class="card"><span class="card-icon">&#127919;</span><h3>Dependent Variable (Y)</h3><p>Also called the <strong>response</strong>, <strong>outcome</strong>, or <strong>target variable</strong>. This is what we predict. Example: exam score, revenue.</p></div>
+      <div class="card"><span class="card-icon">&#128202;</span><h3>Data Points</h3><p>Each observation forms a point (Xi, Yi). The regression line aims to pass as close as possible through all these points.</p></div>
+      <div class="card"><span class="card-icon">&#9889;</span><h3>Residuals (&epsilon;)</h3><p>The difference between actual Y and predicted &#374;. Also called <strong>errors</strong>. A good model minimizes residuals. &epsilon; = Y &minus; &#374;</p></div>
+    </div>
+  </section>
+
+  <section class="section" id="equation" data-index="3">
+    <span class="section-number">03 / REGRESSION EQUATION, SLOPE &amp; INTERCEPT</span>
+    <h2>The Regression <span class="highlight">Equation</span></h2>
+    <div class="two-col">
+      <div>
+        <p>The equation of a Simple Linear Regression line takes the same form as a straight-line equation from algebra.</p>
+        <div class="formula-box">
+          <div class="formula-label">Regression Equation</div>
+          <div class="formula-text"><span class="var">&#374;</span> <span class="op">=</span> <span class="var">&beta;&#8320;</span> <span class="op">+</span> <span class="var">&beta;&#8321;</span><span class="var">X</span> <span class="op">+</span> <span class="var">&epsilon;</span></div>
+        </div>
+        <div class="formula-box">
+          <div class="formula-label">Slope Formula</div>
+          <div class="formula-text" style="font-size:1.1rem;"><span class="var">&beta;&#8321;</span> <span class="op">=</span> &Sigma;(<span class="var">Xi</span><span class="op">&minus;</span><span class="var">X&#772;</span>)(<span class="var">Yi</span><span class="op">&minus;</span><span class="var">Y&#772;</span>) <span class="op">/</span> &Sigma;(<span class="var">Xi</span><span class="op">&minus;</span><span class="var">X&#772;</span>)&sup2;</div>
+        </div>
+        <div class="formula-box">
+          <div class="formula-label">Intercept Formula</div>
+          <div class="formula-text"><span class="var">&beta;&#8320;</span> <span class="op">=</span> <span class="var">Y&#772;</span> <span class="op">&minus;</span> <span class="var">&beta;&#8321;</span><span class="var">X&#772;</span></div>
+        </div>
+      </div>
+      <div>
+        <table class="data-table">
+          <thead><tr><th>Symbol</th><th>Name</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td>&#374;</td><td>Predicted Y</td><td>Estimated output value</td></tr>
+            <tr><td>&beta;&#8320;</td><td>Intercept</td><td>Y value when X = 0</td></tr>
+            <tr><td>&beta;&#8321;</td><td>Slope</td><td>Change in Y per unit X</td></tr>
+            <tr><td>X</td><td>Predictor</td><td>Input/feature variable</td></tr>
+            <tr><td>&epsilon;</td><td>Error term</td><td>Residual / noise</td></tr>
+            <tr><td>X&#772;</td><td>Mean of X</td><td>Average of predictor</td></tr>
+            <tr><td>Y&#772;</td><td>Mean of Y</td><td>Average of response</td></tr>
+          </tbody>
+        </table>
+        <p style="font-size:0.85rem!important;">The <span class="hl">slope (&beta;&#8321;)</span> tells you how much Y changes when X increases by 1. The <span class="hl2">intercept (&beta;&#8320;)</span> gives you the baseline value of Y when X is zero.</p>
+      </div>
+    </div>
+    <div class="chart-wrap" id="graphSection" data-index="3b">
+      <canvas id="regressionChart" height="300"></canvas>
+    </div>
+  </section>
+
+  <section class="section" id="least-squares" data-index="4">
+    <span class="section-number">04 / LEAST SQUARES METHOD</span>
+    <h2>Ordinary <span class="highlight">Least Squares</span></h2>
+    <div class="two-col-wide">
+      <div>
+        <p>The <span class="hl">Ordinary Least Squares (OLS)</span> method is the most common way to estimate the regression coefficients. The idea: find the line that minimizes the sum of the squared vertical distances between observed data points and the fitted line.</p>
+        <p>These vertical distances are the <span class="hl2">residuals</span>. Squaring them ensures positive and negative errors don't cancel out.</p>
+        <div class="formula-box">
+          <div class="formula-label">Objective: Minimize</div>
+          <div class="formula-text" style="font-size:1.1rem;"><span class="var">SSE</span> <span class="op">=</span> &Sigma;(<span class="var">Yi</span> <span class="op">&minus;</span> <span class="var">&#374;i</span>)&sup2; <span class="op">&rarr;</span> <span class="op">min</span></div>
+        </div>
+        <p>Taking partial derivatives of SSE with respect to &beta;&#8320; and &beta;&#8321;, setting them to zero, and solving gives the closed-form OLS solution.</p>
+      </div>
+      <div>
+        <div class="formula-box">
+          <div class="formula-label">Sum of Squares Breakdown</div>
+          <div class="formula-text" style="font-size:0.95rem; line-height:2;"><span class="var">SST</span> <span class="op">=</span> <span class="var">SSR</span> <span class="op">+</span> <span class="var">SSE</span></div>
+          <div class="formula-desc">
+            <div class="formula-desc-item"><span class="sym">SST</span> Total variance in Y</div>
+            <div class="formula-desc-item"><span class="sym">SSR</span> Variance explained by model</div>
+            <div class="formula-desc-item"><span class="sym">SSE</span> Unexplained residual variance</div>
+          </div>
+        </div>
+        <div class="code-block">
+          <span class="cm"># Manual OLS in Python</span><br>
+          beta1 = (<span class="kw">np</span>.sum((X - X.mean()) * (y - y.mean()))) /<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(<span class="kw">np</span>.sum((X - X.mean())**2))<br>
+          beta0 = y.mean() - beta1 * X.mean()
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="section" id="metrics" data-index="5">
+    <span class="section-number">05 / COEFFICIENT OF DETERMINATION &amp; CORRELATION</span>
+    <h2>R&sup2; and Correlation <span class="highlight">Coefficient</span></h2>
+    <div class="two-col">
+      <div>
+        <p>The <span class="hl">Coefficient of Determination (R&sup2;)</span> tells us how well the regression model explains the variability in the dependent variable. It ranges from 0 to 1.</p>
+        <div class="formula-box">
+          <div class="formula-label">R&sup2; Formula</div>
+          <div class="formula-text" style="font-size:1.1rem;"><span class="var">R&sup2;</span> <span class="op">=</span> <span class="var">SSR</span> <span class="op">/</span> <span class="var">SST</span> <span class="op">=</span> 1 <span class="op">&minus;</span> (<span class="var">SSE</span> <span class="op">/</span> <span class="var">SST</span>)</div>
+        </div>
+        <div class="r2-meter" id="r2Section">
+          <div class="r2-label"><span>R&sup2; = 0.0 (No fit)</span><span>R&sup2; = 0.3</span></div>
+          <div class="r2-bar"><div class="r2-fill" style="width:30%"></div></div>
+          <div class="r2-label"><span>R&sup2; = 0.5 (Moderate)</span><span>R&sup2; = 0.5</span></div>
+          <div class="r2-bar"><div class="r2-fill" style="width:50%"></div></div>
+          <div class="r2-label"><span>R&sup2; = 0.85 (Strong)</span><span>R&sup2; = 0.85</span></div>
+          <div class="r2-bar"><div class="r2-fill" style="width:85%"></div></div>
+          <div class="r2-label"><span>R&sup2; = 1.0 (Perfect)</span><span>R&sup2; = 1.0</span></div>
+          <div class="r2-bar"><div class="r2-fill" style="width:100%"></div></div>
+        </div>
+      </div>
+      <div>
+        <p>The <span class="hl2">Pearson Correlation Coefficient (r)</span> measures the strength and direction of the linear relationship between X and Y. It ranges from &minus;1 to +1.</p>
+        <div class="formula-box">
+          <div class="formula-label">Correlation Coefficient</div>
+          <div class="formula-text" style="font-size:1rem;"><span class="var">r</span> <span class="op">=</span> &Sigma;(<span class="var">Xi</span><span class="op">&minus;</span><span class="var">X&#772;</span>)(<span class="var">Yi</span><span class="op">&minus;</span><span class="var">Y&#772;</span>) <span class="op">/</span> &radic;[&Sigma;(<span class="var">Xi</span><span class="op">&minus;</span><span class="var">X&#772;</span>)&sup2; &middot; &Sigma;(<span class="var">Yi</span><span class="op">&minus;</span><span class="var">Y&#772;</span>)&sup2;]</div>
+        </div>
+        <table class="data-table">
+          <thead><tr><th>r value</th><th>Interpretation</th></tr></thead>
+          <tbody>
+            <tr><td>r = +1</td><td>Perfect positive correlation</td></tr>
+            <tr><td>0.7&ndash;0.9</td><td>Strong positive correlation</td></tr>
+            <tr><td>0.4&ndash;0.6</td><td>Moderate correlation</td></tr>
+            <tr><td>0.1&ndash;0.3</td><td>Weak correlation</td></tr>
+            <tr><td>r = 0</td><td>No linear correlation</td></tr>
+            <tr><td>r = &minus;1</td><td>Perfect negative correlation</td></tr>
+          </tbody>
+        </table>
+        <p style="font-size:0.85rem!important;">Note: <span class="hl">R&sup2; = r&sup2;</span> in Simple Linear Regression. If r = 0.9, then R&sup2; = 0.81, meaning 81% of variance is explained.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="assumptions" data-index="6">
+    <span class="section-number">06 / ASSUMPTIONS</span>
+    <h2>Key <span class="highlight">Assumptions</span> of Linear Regression</h2>
+    <p>For OLS estimates to be <span class="hl">BLUE</span> (Best Linear Unbiased Estimators &mdash; Gauss-Markov theorem), several assumptions must hold.</p>
+    <ul class="assumption-list">
+      <li><span class="assumption-num">A1</span><div class="assumption-content"><h4>Linearity</h4><p>The relationship between X and Y must be linear. Check with a scatter plot.</p></div></li>
+      <li><span class="assumption-num">A2</span><div class="assumption-content"><h4>Independence of Errors</h4><p>Residuals should be independent. Use Durbin-Watson test to detect autocorrelation.</p></div></li>
+      <li><span class="assumption-num">A3</span><div class="assumption-content"><h4>Homoscedasticity</h4><p>Variance of residuals must be constant across all values of X.</p></div></li>
+      <li><span class="assumption-num">A4</span><div class="assumption-content"><h4>Normality of Residuals</h4><p>Residuals should follow a normal distribution. Check with Q-Q plots or Shapiro-Wilk test.</p></div></li>
+      <li><span class="assumption-num">A5</span><div class="assumption-content"><h4>No Perfect Multicollinearity</h4><p>In SLR this isn't an issue (only one predictor), but becomes critical in Multiple Linear Regression.</p></div></li>
+    </ul>
+  </section>
+
+  <section class="section" id="applications" data-index="7">
+    <span class="section-number">07 / APPLICATIONS</span>
+    <h2>Real-World <span class="highlight">Applications</span></h2>
+    <p>Simple Linear Regression is surprisingly powerful for modeling many real phenomena.</p>
+    <div class="two-col">
+      <div>
+        <div class="app-card"><div class="app-icon">&#128176;</div><div><h4>Economics &amp; Finance</h4><p>Modeling GDP growth vs. inflation, predicting stock prices, estimating demand curves.</p></div></div>
+        <div class="app-card"><div class="app-icon">&#127973;</div><div><h4>Healthcare &amp; Medicine</h4><p>Predicting patient recovery time based on dosage, estimating blood pressure from age.</p></div></div>
+        <div class="app-card"><div class="app-icon">&#128227;</div><div><h4>Marketing</h4><p>Estimating sales revenue from advertising spend. Quantifying ROI of campaigns.</p></div></div>
+      </div>
+      <div>
+        <div class="app-card"><div class="app-icon">&#127777;&#65039;</div><div><h4>Environmental Science</h4><p>Predicting CO&#8322; levels over time, modeling temperature rise vs. fossil fuel consumption.</p></div></div>
+        <div class="app-card"><div class="app-icon">&#127968;</div><div><h4>Real Estate</h4><p>Estimating house prices from square footage. Analyzing how size affects valuation.</p></div></div>
+        <div class="app-card"><div class="app-icon">&#127891;</div><div><h4>Education</h4><p>Predicting student exam scores from hours studied, attendance rates, or prior test performance.</p></div></div>
+      </div>
+    </div>
+  </section>
+  <section class="section" id="pros-cons" data-index="8">
+    <span class="section-number">08 / ADVANTAGES &amp; LIMITATIONS</span>
+    <h2>Strengths &amp; <span class="highlight">Weaknesses</span></h2>
+    <div class="pro-con">
+      <div class="pro-box">
+        <h3>&#10022; Advantages</h3>
+        <ul class="pro-con-list">
+          <li>Extremely simple to understand and implement</li>
+          <li>Computationally very efficient, even on large datasets</li>
+          <li>Provides interpretable coefficients with clear meaning</li>
+          <li>Strong theoretical foundation (OLS, Gauss-Markov)</li>
+          <li>Requires minimal data preprocessing</li>
+          <li>Works well when the linear assumption holds</li>
+          <li>Can be a strong baseline for comparison with complex models</li>
+        </ul>
+      </div>
+      <div class="con-box">
+        <h3>&#10022; Limitations</h3>
+        <ul class="pro-con-list">
+          <li>Assumes a strictly linear relationship &mdash; fails on curved data</li>
+          <li>Only one predictor variable; can't capture complex interactions</li>
+          <li>Sensitive to outliers, which can distort the regression line</li>
+          <li>Cannot model non-linear patterns (requires transformation)</li>
+          <li>Assumptions may not hold in real-world messy data</li>
+          <li>Poor predictive power when the relationship is weak</li>
+          <li>Extrapolation beyond the data range is risky</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="example" data-index="9">
+    <span class="section-number">09 / REAL-LIFE EXAMPLE</span>
+    <h2>Case Study: <span class="highlight">Study Hours vs Exam Score</span></h2>
+    <div class="example-block">
+      <span class="ex-label">WORKED EXAMPLE</span>
+      <h3>Predicting Exam Scores from Study Hours</h3>
+      <div class="two-col">
+        <div>
+          <p style="font-size:0.9rem!important; color:var(--text-muted)">Suppose a teacher collects data from 8 students:</p>
+          <table class="data-table" style="margin-top:1rem;">
+            <thead><tr><th>Student</th><th>Study Hours (X)</th><th>Exam Score (Y)</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>1</td><td>52</td></tr>
+              <tr><td>2</td><td>2</td><td>58</td></tr>
+              <tr><td>3</td><td>3</td><td>65</td></tr>
+              <tr><td>4</td><td>4</td><td>70</td></tr>
+              <tr><td>5</td><td>5</td><td>75</td></tr>
+              <tr><td>6</td><td>6</td><td>80</td></tr>
+              <tr><td>7</td><td>7</td><td>88</td></tr>
+              <tr><td>8</td><td>8</td><td>94</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <p style="font-size:0.9rem!important; color:var(--text-muted)">Applying the OLS formulas:</p>
+          <div class="formula-box" style="margin-top:1rem;">
+            <div class="formula-label">Results</div>
+            <div class="formula-text" style="font-size:1rem; line-height:2.2;">
+              <span class="var">X&#772;</span> <span class="op">=</span> 4.5 &nbsp;|&nbsp; <span class="var">Y&#772;</span> <span class="op">=</span> 72.75<br>
+              <span class="var">&beta;&#8321;</span> <span class="op">&asymp;</span> 6.1 (slope)<br>
+              <span class="var">&beta;&#8320;</span> <span class="op">&asymp;</span> 45.3 (intercept)<br>
+              <span class="var">&#374;</span> <span class="op">=</span> 45.3 <span class="op">+</span> 6.1<span class="var">X</span>
+            </div>
+          </div>
+          <p style="font-size:0.85rem!important; color:var(--text-muted)">Interpretation: <span class="hl">Each additional study hour</span> is associated with ~6.1 more marks. A student who studies 5 hours is predicted to score approximately <span class="hl2">45.3 + 6.1 x 5 = 75.8</span>.</p>
+          <div class="chart-wrap">
+            <canvas id="exampleChart" height="200"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="conclusion-section" id="conclusion">
+    <span class="section-number" style="display:block;margin-bottom:0.5rem;">10 / CONCLUSION</span>
+    <h2>Why Simple Linear Regression <span class="highlight">Still Matters</span></h2>
+    <p>Despite the proliferation of deep learning and complex ensemble methods, Simple Linear Regression remains one of the most important tools in a data scientist's toolkit. Its transparency, interpretability, and solid statistical grounding make it the go-to method for baseline modeling and exploratory analysis.</p>
+    <p>Understanding SLR deeply &mdash; especially the OLS derivation, R&sup2; interpretation, and underlying assumptions &mdash; equips you to critically evaluate more advanced models and understand when simpler approaches are not just acceptable, but optimal.</p>
+    <p>Whenever you encounter a new prediction problem, the discipline of starting with a linear regression baseline is not a step backwards &mdash; it's good scientific practice.</p>
+    <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:2rem;">
+      <span class="tag">OLS Estimation</span>
+      <span class="tag">R&sup2; Metric</span>
+      <span class="tag">Model Assumptions</span>
+      <span class="tag">Interpretability</span>
+      <span class="tag">Baseline Modeling</span>
+      <span class="tag">Gauss-Markov</span>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <div class="footer-logo">// DataInsight</div>
+  <div>Simple Linear Regression &mdash; Data Science Series</div>
+  <div>Built with HTML &middot; CSS &middot; JS</div>
+  <div class="footer-student">
+    <strong>Name:</strong> Tirth Vinod Madane &nbsp;|&nbsp;
+    <strong>Roll No:</strong> 33 &nbsp;|&nbsp;
+    <strong>Class:</strong> TY04/A<br>
+    <strong>PRN:</strong> 23UF18097CM155 &nbsp;|&nbsp;
+    <strong>Branch:</strong> Computer Engineering
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
